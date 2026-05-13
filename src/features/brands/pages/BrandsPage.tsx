@@ -6,6 +6,7 @@ import { UploadOutlined } from "@ant-design/icons";
 import axios from "axios";
 import { useEffect, useState } from "react";
 import type { Brand, Model } from "../../../config/mockData";
+import { resolveBrandLogoFromNameAndList } from "../../../config/brandLogos";
 import useBrandModels from "../hooks/useBrandModels";
 import useBrands from "../hooks/useBrands";
 
@@ -91,7 +92,20 @@ export default function BrandsPage() {
       return;
     }
 
-    const logoUrl = form.logoUrl?.trim() || undefined;
+    const trimmedName = form.name.trim();
+    let logoUrl = form.logoUrl?.trim() || undefined;
+
+    const foydalanuvchiYuklagan = !!logoUrl?.startsWith("data:");
+    if (!foydalanuvchiYuklagan) {
+      const avtomatik = resolveBrandLogoFromNameAndList(
+        trimmedName,
+        brands,
+        tahrirlanayotganId,
+      );
+      if (avtomatik) {
+        logoUrl = avtomatik;
+      }
+    }
 
     if (tahrirlanayotganId !== null) {
       setBrands((old) =>
@@ -120,7 +134,7 @@ export default function BrandsPage() {
 
   const ustunlar: TableProps<Brand>["columns"] = [
     {
-      title: "Photo",
+      title: "Rasm",
       dataIndex: "logoUrl",
       key: "logoUrl",
       width: 72,

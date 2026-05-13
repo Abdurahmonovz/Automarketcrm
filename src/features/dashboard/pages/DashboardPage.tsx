@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 
 import useStates from "../hooks/useStates";
+import { formatPrice } from "../../../utils/format";
 
 type Period = "today" | "lastWeek" | "lastMonth";
 
@@ -57,10 +58,10 @@ export default function DashboardPage() {
   // ✅ hooks ALWAYS same order (FIXED)
   const chartData = useMemo(() => {
     return [
-      { name: "Approved", value: current?.approved ?? 0 },
-      { name: "Pending", value: current?.pending ?? 0 },
-      { name: "Rejected", value: current?.rejected ?? 0 },
-      { name: "Sold", value: current?.sold ?? 0 },
+      { name: "Tasdiqlangan", value: current?.approved ?? 0 },
+      { name: "Kutilmoqda", value: current?.pending ?? 0 },
+      { name: "Rad etilgan", value: current?.rejected ?? 0 },
+      { name: "Sotilgan", value: current?.sold ?? 0 },
     ];
   }, [current]);
 
@@ -70,44 +71,44 @@ export default function DashboardPage() {
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center text-gray-500">
-        Loading...
+        Yuklanmoqda...
       </div>
     );
   }
 
   const gradientCards = [
     {
-      title: "Total Ads",
+      title: "Jami e'lonlar",
       value: safeData.totalAds,
       icon: Layers,
       gradient: "from-indigo-500 to-blue-500",
     },
     {
-      title: "Approved",
+      title: "Tasdiqlangan",
       value: safeData.totalApproved,
       icon: CheckCircle,
       gradient: "from-green-500 to-emerald-500",
     },
     {
-      title: "Pending",
+      title: "Kutilmoqda",
       value: safeData.totalPending,
       icon: Clock,
       gradient: "from-yellow-500 to-orange-500",
     },
     {
-      title: "Rejected",
+      title: "Rad etilgan",
       value: safeData.totalRejected,
       icon: XCircle,
       gradient: "from-red-500 to-rose-500",
     },
     {
-      title: "Sold",
+      title: "Sotilgan",
       value: safeData.totalSold,
       icon: ShoppingCart,
       gradient: "from-purple-500 to-violet-500",
     },
     {
-      title: "Archived",
+      title: "Arxivlangan",
       value: safeData.totalArchived,
       icon: Archive,
       gradient: "from-slate-500 to-gray-600",
@@ -119,7 +120,7 @@ export default function DashboardPage() {
 
       {/* HEADER */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold text-(--text-base)">Dashboard</h1>
+        <h1 className="text-2xl font-bold text-(--text-base)">Boshqaruv paneli</h1>
 
         <div className="flex bg-(--text-white) dark:bg-gray-900  border-gray-100 dark:border-gray-800 p-1 rounded-xl">
           {(["today", "lastWeek", "lastMonth"] as Period[]).map((p) => (
@@ -133,10 +134,10 @@ export default function DashboardPage() {
               }`}
             >
               {p === "today"
-                ? "Today"
+                ? "Bugun"
                 : p === "lastWeek"
-                ? "Last Week"
-                : "Last Month"}
+                ? "O'tgan hafta"
+                : "O'tgan oy"}
             </button>
           ))}
         </div>
@@ -179,7 +180,7 @@ export default function DashboardPage() {
         <div className="bg-(--text-white)  rounded-xl p-4 lg:col-span-2">
           <h3 className="font-semibold mb-4 flex items-center gap-2 text-(--text-base)">
             
-            Ads Performance
+            E'lonlar samaradorligi
           </h3>
 
           <div className="h-[300px]">
@@ -204,7 +205,7 @@ export default function DashboardPage() {
         {/* PIE */}
         <div className=" rounded-xl p-4 bg-(--text-white)">
           <h3 className="font-semibold mb-4 flex items-center gap-2 text-(--text-base)">
-            Distribution
+            Taqsimot
           </h3>
 
           <div className="h-[300px] relative">
@@ -236,7 +237,7 @@ export default function DashboardPage() {
 
             {/* CENTER TOTAL */}
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <p className="text-gray-500">Total</p>
+              <p className="text-gray-500">Jami</p>
               <p className="text-2xl font-bold text-(--text-base)">{total}</p>
             </div>
           </div>
@@ -249,27 +250,27 @@ export default function DashboardPage() {
         <div className="rounded-2xl p-5 text-white bg-gradient-to-r from-blue-600 to-blue-500">
           <div className="flex items-center gap-2 opacity-80">
             <DollarSign className="w-4 h-4" />
-            Average Price
+            O'rtacha narx
           </div>
           <h2 className="text-2xl font-bold mt-2">
-            ${safeData.averagePriceApproved||0}
+            {formatPrice(safeData.averagePriceApproved || 0)}
           </h2>
         </div>
 
         <div className="rounded-2xl p-5 text-white bg-gradient-to-r from-green-600 to-green-500">
           <div className="flex items-center gap-2 opacity-80">
             <Building2 className="w-4 h-4" />
-            Top Brand
+            Eng yaxshi brend
           </div>
-          <h2 className="text-2xl font-bold mt-2">{safeData.topBrand||0}</h2>
+          <h2 className="text-2xl font-bold mt-2">{safeData.topBrand || "-"}</h2>
         </div>
 
         <div className="rounded-2xl p-5 text-white bg-gradient-to-r from-purple-600 to-purple-500">
           <div className="flex items-center gap-2 opacity-80">
             <Car className="w-4 h-4" />
-            Top Model
+            Eng yaxshi model
           </div>
-          <h2 className="text-2xl font-bold mt-2">{safeData.topModel||0}</h2>
+          <h2 className="text-2xl font-bold mt-2">{safeData.topModel || "-"}</h2>
         </div>
 
       </div>

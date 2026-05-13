@@ -15,36 +15,36 @@ export const columns = [
     key: 'id',
   },
   {
-    title: 'Full Name',
+    title: 'F.I.SH',
     dataIndex: 'fullName',
     key: 'fullName',
     sorter: (a: UserRow, b: UserRow) => a.fullName.localeCompare(b.fullName),
 
   },
   {
-    title: 'Phone',
+    title: 'Telefon',
     dataIndex: 'phone',
     key: 'phone',
   },
   {
-    title: 'Region',
+    title: 'Viloyat',
     dataIndex: 'region',
     key: 'region',
         sorter: (a: UserRow, b: UserRow) => a.fullName.localeCompare(b.fullName),
 
   },
   {
-    title: 'City',  
+    title: 'Shahar',
     dataIndex: 'city',
     key: 'city',
   },
   {
-    title: 'Role',
+    title: 'Rol',
     dataIndex: 'role',
     key: 'role',
   },
   {
-    title: 'Status',
+    title: 'Holat',
     dataIndex: 'active',
     key: 'active',
     render: (active: boolean) => (
@@ -57,12 +57,12 @@ export const columns = [
           fontSize: "12px",
         }}
       >
-        {active ? "Active" : "Inactive"}
+        {active ? "Faol" : "Faol emas"}
       </span>
     )
   },
   {
-    title: 'Action',
+    title: 'Amal',
     dataIndex: 'action',
     key: 'action',
     render: (value: boolean, row: UserRow) => (
@@ -79,7 +79,7 @@ export const columns = [
           fontSize: "12px",
         }}
       >
-        {row?.active ? "Block" : "Un Block"}
+        {row?.active ? "Bloklash" : "Blokdan chiqarish"}
       </span>
         );
       })()

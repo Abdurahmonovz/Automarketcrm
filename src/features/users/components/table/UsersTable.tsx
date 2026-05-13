@@ -17,7 +17,7 @@ export default function UsersTable() {
     <div>
       <div className="flex items-center justify-end">
         <div className="w-[200px] py-5">
-          <Input size="large" placeholder="Search ..." 
+          <Input size="large" placeholder="Qidiruv..." 
           onChange={(e) => setSearch(e.target.value)}
           />
         </div>

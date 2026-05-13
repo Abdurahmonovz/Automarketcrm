@@ -11,7 +11,7 @@ export const authRoutes = [
 export const privateRoutes = [
     {
         path: "/",
-        title: "Dashboard",
+        title: "Boshqaruv paneli",
         icon: LayoutDashboard,
         component: lazy(() => import("../features/dashboard/pages/DashboardPage")),
         roles: ["ADMIN"]
@@ -19,7 +19,7 @@ export const privateRoutes = [
     },
     {
         path: "/users",
-        title: "Users",
+        title: "Foydalanuvchilar",
         icon:Users,
         component: lazy(() => import("../features/users/pages/UsersPage")),
         roles: ["ADMIN", "hr"]
@@ -27,7 +27,7 @@ export const privateRoutes = [
     },
     {
         path: "/products",
-        title: "Products",
+        title: "Mahsulotlar",
         icon:Package,
         component: lazy(() => import("../features/products/pages/ProductsPage")),
         roles: ["ADMIN", "hr"]
@@ -35,7 +35,7 @@ export const privateRoutes = [
     },
     {
         path: "/brands",
-        title: "Brands",
+        title: "Brendlar",
         icon:Tags,
         component: lazy(() => import("../features/brands/pages/BrandsPage")),
         roles: ["ADMIN", "hr"]
@@ -43,7 +43,7 @@ export const privateRoutes = [
     },
     {
         path: "/models",
-        title: "Models",
+        title: "Modellar",
         icon:Car,
         component: lazy(() => import("../features/models/pages/ModelsPage")),
         roles: ["ADMIN", "hr"]

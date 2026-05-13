@@ -1,3 +1,5 @@
+import { getDefaultBrandLogoUrl } from "./brandLogos";
+
 export interface MockUser {
   id: number;
   phone: string;
@@ -195,10 +197,10 @@ export interface Brand {
 }
 
 export const MOCK_BRANDS: Brand[] = [
-  { id: 1, name: "Chevrolet", logoUrl: "" },
-  { id: 2, name: "Toyota", logoUrl: "" },
-  { id: 3, name: "BMW", logoUrl: "" },
-  { id: 4, name: "Mercedes", logoUrl: "" },
+  { id: 1, name: "Chevrolet", logoUrl: getDefaultBrandLogoUrl("Chevrolet") },
+  { id: 2, name: "Toyota", logoUrl: getDefaultBrandLogoUrl("Toyota") },
+  { id: 3, name: "BMW", logoUrl: getDefaultBrandLogoUrl("BMW") },
+  { id: 4, name: "Mercedes", logoUrl: getDefaultBrandLogoUrl("Mercedes") },
 ];
 
 export interface Model {

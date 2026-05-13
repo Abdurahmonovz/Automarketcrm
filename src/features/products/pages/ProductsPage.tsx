@@ -2,9 +2,12 @@
 
 import { Button, Input, InputNumber, Modal, Select, Space, Table, Tag, message } from "antd";
 import type { TableProps } from "antd";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Product, ProductStatus } from "../../../config/mockData";
 import useProducts from "../hooks/useProducts";
+import useBrands from "../../brands/hooks/useBrands";
+import useBrandModels from "../../brands/hooks/useBrandModels";
+import { formatMileage, formatPrice } from "../../../utils/format";
 
 
 const STATUS_OPTIONS: Array<{ value: ProductStatus; label: string }> = [
@@ -38,7 +41,7 @@ function yangiMahsulotBoshlangichi(): Product {
 
 export default function ProductsPage() {
   const { products: serverdan, isLoading } = useProducts();
-
+  const { brands, isLoading: brendlarYuklanmoqda } = useBrands();
 
   const [products, setProducts] = useState<Product[]>([]);
   const [search, setSearch] = useState("");
@@ -46,6 +49,20 @@ export default function ProductsPage() {
   const [modalOchiq, setModalOchiq] = useState(false);
   const [tahrirlanayotganId, setTahrirlanayotganId] = useState<number | null>(null);
   const [form, setForm] = useState<Product>(yangiMahsulotBoshlangichi());
+  const [tanlanganBrandId, setTanlanganBrandId] = useState<number | null>(null);
+
+  const { models: brendModellari, isLoading: modellarYuklanmoqda } =
+    useBrandModels(tanlanganBrandId, tanlanganBrandId !== null);
+
+  const brendOptions = useMemo(
+    () => brands.map((b) => ({ value: b.id, label: b.name })),
+    [brands],
+  );
+
+  const modelOptions = useMemo(
+    () => brendModellari.map((m) => ({ value: m.id, label: m.name })),
+    [brendModellari],
+  );
 
 
   useEffect(() => {
@@ -68,14 +85,40 @@ export default function ProductsPage() {
   function tahrirlash(p: Product) {
     setTahrirlanayotganId(p.id);
     setForm({ ...p });
+    const moslashganBrand = brands.find((b) => b.name === p.brand);
+    setTanlanganBrandId(moslashganBrand?.id ?? null);
     setModalOchiq(true);
   }
 
   function qoshish() {
     setTahrirlanayotganId(null);
     setForm(yangiMahsulotBoshlangichi());
+    setTanlanganBrandId(null);
     setModalOchiq(true);
   }
+
+  function brendTanlash(brandId: number) {
+    const tanlangan = brands.find((b) => b.id === brandId);
+    setTanlanganBrandId(brandId);
+    setForm((f) => ({
+      ...f,
+      brand: tanlangan?.name ?? "",
+      model: "",
+    }));
+  }
+
+  function modelTanlash(modelId: number) {
+    const tanlangan = brendModellari.find((m) => m.id === modelId);
+    setForm((f) => ({
+      ...f,
+      model: tanlangan?.name ?? "",
+    }));
+  }
+
+  const tanlanganModelId = useMemo(() => {
+    if (!form.model) return undefined;
+    return brendModellari.find((m) => m.name === form.model)?.id;
+  }, [form.model, brendModellari]);
 
   function saqlash() {
     if (!form.title.trim()) {
@@ -107,10 +150,10 @@ export default function ProductsPage() {
 
   const ustunlar: TableProps<Product>["columns"] = [
     { title: "Sarlavha", dataIndex: "title" },
-    { 
+    {
       title: "Narx",
       dataIndex: "price",
-      render: (price: number) => `$${price.toLocaleString()}`,
+      render: (price: number) => formatPrice(price),
     },
     { title: "Brend", dataIndex: "brand" },
     { title: "Model", dataIndex: "model" },
@@ -118,7 +161,7 @@ export default function ProductsPage() {
     {
       title: "Yurgan masofasi",
       dataIndex: "mileage",
-      render: (km: number) => `${km.toLocaleString()} km`,
+      render: (km: number) => formatMileage(km),
     },
     {
       title: "Holat",
@@ -184,22 +227,43 @@ export default function ProductsPage() {
             onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
           />
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Input
-              placeholder="Brend"
-              value={form.brand}
-              onChange={(e) => setForm((f) => ({ ...f, brand: e.target.value }))}
+            <Select
+              className="w-full"
+              placeholder="Brendni tanlang"
+              value={tanlanganBrandId ?? undefined}
+              onChange={brendTanlash}
+              options={brendOptions}
+              loading={brendlarYuklanmoqda}
+              showSearch
+              optionFilterProp="label"
             />
-            <Input
-              placeholder="Model"
-              value={form.model}
-              onChange={(e) => setForm((f) => ({ ...f, model: e.target.value }))}
+            <Select
+              className="w-full"
+              placeholder="Modelni tanlang"
+              value={tanlanganModelId}
+              onChange={modelTanlash}
+              options={modelOptions}
+              loading={modellarYuklanmoqda}
+              disabled={tanlanganBrandId === null}
+              showSearch
+              optionFilterProp="label"
+              notFoundContent={
+                tanlanganBrandId === null
+                  ? "Avval brendni tanlang"
+                  : "Modellar topilmadi"
+              }
             />
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <InputNumber
               className="w-full"
               min={1}
-              placeholder="Narx"
+              placeholder="Narx ($)"
+              prefix="$"
+              formatter={(value) =>
+                `${value ?? ""}`.replace(/\B(?=(\d{3})+(?!\d))/g, " ")
+              }
+              parser={(value) => Number(`${value ?? ""}`.replace(/\s/g, ""))}
               value={form.price}
               onChange={(v) => setForm((f) => ({ ...f, price: Number(v ?? 0) }))}
             />
@@ -207,6 +271,11 @@ export default function ProductsPage() {
               className="w-full"
               min={0}
               placeholder="Probeg (km)"
+              suffix="km"
+              formatter={(value) =>
+                `${value ?? ""}`.replace(/\B(?=(\d{3})+(?!\d))/g, " ")
+              }
+              parser={(value) => Number(`${value ?? ""}`.replace(/\s/g, ""))}
               value={form.mileage}
               onChange={(v) => setForm((f) => ({ ...f, mileage: Number(v ?? 0) }))}
             />

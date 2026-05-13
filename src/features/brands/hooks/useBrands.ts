@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { DISABLE_AUTH } from "../../../config/auth";
 import { type Brand, MOCK_BRANDS } from "../../../config/mockData";
+import { getDefaultBrandLogoUrl } from "../../../config/brandLogos";
 import api from "../../../services/api";
 
 interface BrandResponseDto {
@@ -13,7 +14,7 @@ interface BrandResponseDto {
 const mapToBrand = (item: BrandResponseDto): Brand => ({
   id: item.id,
   name: item.name,
-  logoUrl: item.logoUrl,
+  logoUrl: item.logoUrl?.trim() || getDefaultBrandLogoUrl(item.name),
 });
 
 const useBrands = () => {
